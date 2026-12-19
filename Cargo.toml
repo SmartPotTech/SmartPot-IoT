@@ -54,35 +54,38 @@ esp-bootloader-esp-idf = { version = "0.5.0", features = ["defmt", "esp32"] }
 esp-alloc = { version = "0.10.0", features = ["defmt", "internal-heap-stats"] }
 # Manejador de pánico con backtrace; los ganchos apagan actuadores y reinician.
 esp-backtrace = { version = "0.19.0", default-features = false, features = [
-    "esp32",
-    "panic-handler",
-    "println",
-    "custom-pre-backtrace",
-    "custom-halt",
+  "esp32",
+  "panic-handler",
+  "println",
+  "custom-pre-backtrace",
+  "custom-halt",
 ] }
 
 esp-hal = { version = "1.1.0-rc.0", features = ["defmt", "esp32", "unstable"] }
 esp-rtos = { version = "0.3.0", features = [
-    "defmt",
-    "embassy",
-    "esp-alloc",
-    "esp-radio",
-    "esp32",
+  "defmt",
+  "embassy",
+  "esp-alloc",
+  "esp-radio",
+  "esp32",
 ] }
 esp-radio = { version = "0.18.0", default-features = false, features = [
-    "defmt",
-    "esp-alloc",
-    "esp32",
-    "unstable",
-    "wifi",
-    #"print-logs-from-driver"
+  "defmt",
+  "esp-alloc",
+  "esp32",
+  "unstable",
+  "wifi",
+  #"print-logs-from-driver"
 ] }
 
 embedded-hal-async = "1.0.0"
 embedded-io-async = "0.7"
 # La cadena del broker se verifica con el acelerador RSA (src/tls.rs), así que
 # no hacen falta las verificaciones en software de `rustpki`/`rsa`.
-embedded-tls = { version = "0.19", default-features = false, features = ["embedded-io-adapters", "defmt"] }
+embedded-tls = { version = "0.19", default-features = false, features = [
+  "embedded-io-adapters",
+  "defmt",
+] }
 libm = "0.2"
 
 embassy-futures = "0.1.2"
@@ -91,12 +94,12 @@ embassy-sync = { version = "0.8", features = ["defmt"] }
 embassy-time = { version = "0.5.1", features = ["defmt"] }
 embassy-embedded-hal = "0.6.0"
 embassy-net = { version = "0.9.1", features = [
-    "defmt",
-    "dhcpv4",
-    "medium-ethernet",
-    "tcp",
-    "udp",
-    "dns",
+  "defmt",
+  "dhcpv4",
+  "medium-ethernet",
+  "tcp",
+  "udp",
+  "dns",
 ] }
 
 nb = "1.1.0"
@@ -119,7 +122,7 @@ opt-level = "z"
 overflow-checks = false
 
 [profile.release]
-codegen-units = 1     # LLVM optimiza mejor utilizando un único hilo de generación de código
+codegen-units = 1        # LLVM optimiza mejor utilizando un único hilo de generación de código
 debug = 2
 debug-assertions = false
 incremental = false

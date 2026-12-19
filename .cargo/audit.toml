@@ -4,7 +4,7 @@
 # - unsafe-libyaml 0.2.11: pulled transitively by serde_yaml in testing tools
 [advisories]
 ignore = [
-    "RUSTSEC-2026-0387", # crypto-bigint: timing variability in constant-time operations
-    "RUSTSEC-2024-0436", # paste: unmaintained crate
-    "RUSTSEC-2024-0449", # unsafe-libyaml: unmaintained crate
+  "RUSTSEC-2026-0387", # crypto-bigint: timing variability in constant-time operations
+  "RUSTSEC-2024-0436", # paste: unmaintained crate
+  "RUSTSEC-2024-0449", # unsafe-libyaml: unmaintained crate
 ]
