@@ -32,11 +32,7 @@ TOPIC_COMMANDS = f"smartpot/v1/{CROP_ID}/commands"
 TOPIC_ACK = f"smartpot/v1/{CROP_ID}/commands/ack"
 TOPIC_STATUS = f"smartpot/v1/{CROP_ID}/status"
 
-admin_received = {
-    "telemetry": [],
-    "ack": [],
-    "status": []
-}
+admin_received = {"telemetry": [], "ack": [], "status": []}
 
 device_received_commands = []
 
@@ -44,11 +40,7 @@ device_received_commands = []
 # --- Callbacks del cliente Admin ---
 def on_admin_connect(client, userdata, flags, rc):
     print(f"[ADMIN] Connected to EMQX (rc={rc})")
-    client.subscribe([
-        (TOPIC_TELEMETRY, 0),
-        (TOPIC_ACK, 1),
-        (TOPIC_STATUS, 1)
-    ])
+    client.subscribe([(TOPIC_TELEMETRY, 0), (TOPIC_ACK, 1), (TOPIC_STATUS, 1)])
 
 
 def on_admin_message(client, userdata, msg):
@@ -87,14 +79,14 @@ def on_device_message(client, userdata, msg):
             "UV_LIGHT": "UV light",
             "LIGHTS": "UV light",  # Alias heredado del contrato anterior.
             "FAN": "Fan",
-            "HUMIDIFIER": "Humidifier"
+            "HUMIDIFIER": "Humidifier",
         }
 
         if actuator not in actuator_names:
             ack = {
                 "id": cmd_id,
                 "status": "FAILED",
-                "message": "Invalid command or unknown actuator"
+                "message": "Invalid command or unknown actuator",
             }
         else:
             name = actuator_names[actuator]
@@ -112,11 +104,7 @@ def on_device_message(client, userdata, msg):
             else:
                 msg_text = f"{name} turned off"
 
-            ack = {
-                "id": cmd_id,
-                "status": "EXECUTED",
-                "message": msg_text
-            }
+            ack = {"id": cmd_id, "status": "EXECUTED", "message": msg_text}
 
         client.publish(TOPIC_ACK, payload=json.dumps(ack), qos=1)
     except Exception as e:
@@ -166,7 +154,7 @@ def run_e2e_verification():
         "ph": 6.85,
         "tds": 620,
         "atmosphere": 1012.8,
-        "soilMoisture": 48.2
+        "soilMoisture": 48.2,
     }
     device_client.publish(TOPIC_TELEMETRY, payload=json.dumps(sample_telemetry), qos=0)
     time.sleep(0.5)
@@ -174,12 +162,22 @@ def run_e2e_verification():
     # 6. Admin envía comandos al dispositivo
     print("\n--- 6. Admin sends actuator commands ---")
     commands_to_send = [
-        {"id": "cmd-rust-01", "actuator": "WATER_PUMP", "action": "ACTIVATE", "durationSeconds": 15},
+        {
+            "id": "cmd-rust-01",
+            "actuator": "WATER_PUMP",
+            "action": "ACTIVATE",
+            "durationSeconds": 15,
+        },
         {"id": "cmd-rust-02", "actuator": "UV_LIGHT", "action": "DEACTIVATE"},
         {"id": "cmd-rust-legacy", "actuator": "LIGHTS", "action": "ACTIVATE"},
-        {"id": "cmd-rust-03", "actuator": "FAN", "action": "ACTIVATE", "durationSeconds": 600},
+        {
+            "id": "cmd-rust-03",
+            "actuator": "FAN",
+            "action": "ACTIVATE",
+            "durationSeconds": 600,
+        },
         {"id": "cmd-rust-04", "actuator": "HUMIDIFIER", "action": "ACTIVATE"},
-        {"id": "cmd-rust-err", "actuator": "SOLENOID_UNKNOWN", "action": "ACTIVATE"}
+        {"id": "cmd-rust-err", "actuator": "SOLENOID_UNKNOWN", "action": "ACTIVATE"},
     ]
 
     for cmd in commands_to_send:
@@ -200,36 +198,95 @@ def run_e2e_verification():
     print(f"ACK confirmations received by Admin: {len(admin_received['ack'])}")
     print(f"Status notifications received by Admin: {len(admin_received['status'])}")
 
-    assert len(admin_received['status']) >= 1, "Admin must receive online status"
-    assert len(admin_received['telemetry']) >= 1, "Admin must receive telemetry"
+    assert len(admin_received["status"]) >= 1, "Admin must receive online status"
+    assert len(admin_received["telemetry"]) >= 1, "Admin must receive telemetry"
     # Filtrar ACKs recibidos por ID
-    acks_raw = [json.loads(x) for x in admin_received['ack']]
+    acks_raw = [json.loads(x) for x in admin_received["ack"]]
     print(f"Total ACKs received on bus: {len(acks_raw)}")
 
-    ack_01 = next((a for a in acks_raw if a["id"] == "cmd-rust-01" and "Water pump" in a.get("message", "")), None)
-    assert ack_01 is not None and ack_01["status"] == "EXECUTED" and ack_01[
-        "message"] == "Water pump turned on for 15 s"
+    ack_01 = next(
+        (
+            a
+            for a in acks_raw
+            if a["id"] == "cmd-rust-01" and "Water pump" in a.get("message", "")
+        ),
+        None,
+    )
+    assert (
+        ack_01 is not None
+        and ack_01["status"] == "EXECUTED"
+        and ack_01["message"] == "Water pump turned on for 15 s"
+    )
     print("  [OK] Validated ACK cmd-rust-01 (Water pump)")
 
-    ack_02 = next((a for a in acks_raw if a["id"] == "cmd-rust-02" and "UV light" in a.get("message", "")), None)
-    assert ack_02 is not None and ack_02["status"] == "EXECUTED" and ack_02["message"] == "UV light turned off"
+    ack_02 = next(
+        (
+            a
+            for a in acks_raw
+            if a["id"] == "cmd-rust-02" and "UV light" in a.get("message", "")
+        ),
+        None,
+    )
+    assert (
+        ack_02 is not None
+        and ack_02["status"] == "EXECUTED"
+        and ack_02["message"] == "UV light turned off"
+    )
     print("  [OK] Validated ACK cmd-rust-02 (UV light)")
 
-    ack_legacy = next((a for a in acks_raw if a["id"] == "cmd-rust-legacy" and "UV light" in a.get("message", "")),
-                      None)
-    assert ack_legacy is not None and ack_legacy["status"] == "EXECUTED" and ack_legacy[
-        "message"] == "UV light turned on"
+    ack_legacy = next(
+        (
+            a
+            for a in acks_raw
+            if a["id"] == "cmd-rust-legacy" and "UV light" in a.get("message", "")
+        ),
+        None,
+    )
+    assert (
+        ack_legacy is not None
+        and ack_legacy["status"] == "EXECUTED"
+        and ack_legacy["message"] == "UV light turned on"
+    )
     print("  [OK] Validated legacy LIGHTS alias as UV light")
 
-    ack_03 = next((a for a in acks_raw if a["id"] == "cmd-rust-03" and "Fan" in a.get("message", "")), None)
-    assert ack_03 is not None and ack_03["status"] == "EXECUTED" and ack_03["message"] == "Fan turned on for 10 min"
+    ack_03 = next(
+        (
+            a
+            for a in acks_raw
+            if a["id"] == "cmd-rust-03" and "Fan" in a.get("message", "")
+        ),
+        None,
+    )
+    assert (
+        ack_03 is not None
+        and ack_03["status"] == "EXECUTED"
+        and ack_03["message"] == "Fan turned on for 10 min"
+    )
     print("  [OK] Validated ACK cmd-rust-03 (Fan)")
 
-    ack_04 = next((a for a in acks_raw if a["id"] == "cmd-rust-04" and "Humidifier" in a.get("message", "")), None)
-    assert ack_04 is not None and ack_04["status"] == "EXECUTED" and ack_04["message"] == "Humidifier turned on"
+    ack_04 = next(
+        (
+            a
+            for a in acks_raw
+            if a["id"] == "cmd-rust-04" and "Humidifier" in a.get("message", "")
+        ),
+        None,
+    )
+    assert (
+        ack_04 is not None
+        and ack_04["status"] == "EXECUTED"
+        and ack_04["message"] == "Humidifier turned on"
+    )
     print("  [OK] Validated ACK cmd-rust-04 (Humidifier)")
 
-    ack_err = next((a for a in acks_raw if a["id"] == "cmd-rust-err" and a.get("status") == "FAILED"), None)
+    ack_err = next(
+        (
+            a
+            for a in acks_raw
+            if a["id"] == "cmd-rust-err" and a.get("status") == "FAILED"
+        ),
+        None,
+    )
     assert ack_err is not None, "FAILED ACK must exist for invalid command"
     print("  [OK] Validated ACK cmd-rust-err (Invalid command / failure)")
 

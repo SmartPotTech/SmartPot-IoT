@@ -64,9 +64,13 @@ def run_scenario(name):
     if fail_text:
         command += ["--fail-text", fail_text]
     print(f"[RUN] {name} (timeout {timeout_ms} ms)")
-    result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, errors="replace")
+    result = subprocess.run(
+        command, cwd=ROOT, capture_output=True, text=True, errors="replace"
+    )
     passed = result.returncode == 0
-    print(f"[{'PASS' if passed else 'FAIL'}] {name} (exit {result.returncode}, log {log_file})")
+    print(
+        f"[{'PASS' if passed else 'FAIL'}] {name} (exit {result.returncode}, log {log_file})"
+    )
     if not passed:
         print("\n".join(result.stdout.splitlines()[-15:]))
         print(result.stderr[-2000:])
@@ -74,13 +78,24 @@ def run_scenario(name):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("scenarios", nargs="*", choices=[*SCENARIOS, []], help="scenarios to run (default: all)")
-    parser.add_argument("--no-build", action="store_true", help="reuse the last simulation build")
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        "scenarios",
+        nargs="*",
+        choices=[*SCENARIOS, []],
+        help="scenarios to run (default: all)",
+    )
+    parser.add_argument(
+        "--no-build", action="store_true", help="reuse the last simulation build"
+    )
     args = parser.parse_args()
 
     if not os.environ.get("WOKWI_CLI_TOKEN"):
-        sys.exit("WOKWI_CLI_TOKEN is not set: create one at https://wokwi.com/dashboard/ci")
+        sys.exit(
+            "WOKWI_CLI_TOKEN is not set: create one at https://wokwi.com/dashboard/ci"
+        )
 
     if not args.no_build:
         build({})

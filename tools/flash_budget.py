@@ -25,12 +25,15 @@ def flash_sections(path):
     shoff = struct.unpack_from(endian + "I", data, 0x20)[0]
     shentsize, shnum, shstrndx = struct.unpack_from(endian + "HHH", data, 0x2E)
 
-    headers = [struct.unpack_from(endian + "IIIIIIIIII", data, shoff + i * shentsize) for i in range(shnum)]
+    headers = [
+        struct.unpack_from(endian + "IIIIIIIIII", data, shoff + i * shentsize)
+        for i in range(shnum)
+    ]
     names_offset = headers[shstrndx][4]
 
     def name(offset):
         end = data.index(b"\0", names_offset + offset)
-        return data[names_offset + offset:end].decode()
+        return data[names_offset + offset : end].decode()
 
     for header in headers:
         sh_name, sh_type, sh_flags, _addr, _offset, sh_size = header[:6]
@@ -39,10 +42,16 @@ def flash_sections(path):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("elf")
-    parser.add_argument("--limit", type=int, default=1024 * 1024, help="factory partition size in bytes")
-    parser.add_argument("--warn", type=float, default=0.9, help="usage ratio that prints a warning")
+    parser.add_argument(
+        "--limit", type=int, default=1024 * 1024, help="factory partition size in bytes"
+    )
+    parser.add_argument(
+        "--warn", type=float, default=0.9, help="usage ratio that prints a warning"
+    )
     args = parser.parse_args()
 
     sections = sorted(flash_sections(args.elf), key=lambda item: -item[1])
@@ -50,7 +59,9 @@ def main():
     for section, size in sections:
         print(f"{section:<24} {size:>9}")
     ratio = total / args.limit
-    print(f"{'total':<24} {total:>9}  ({ratio:.1%} of {args.limit} bytes, {args.limit - total} free)")
+    print(
+        f"{'total':<24} {total:>9}  ({ratio:.1%} of {args.limit} bytes, {args.limit - total} free)"
+    )
 
     if total > args.limit:
         sys.exit("ERROR: the firmware does not fit in the factory partition")

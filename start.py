@@ -27,7 +27,14 @@ def ensure_binary_built():
 
     print("[INFO] Binary not found. Building with cargo +esp...")
     try:
-        cmd = ["cargo", "+esp", "build", "--bin", "smartpot-iot", "--ignore-rust-version"]
+        cmd = [
+            "cargo",
+            "+esp",
+            "build",
+            "--bin",
+            "smartpot-iot",
+            "--ignore-rust-version",
+        ]
         subprocess.run(cmd, cwd=BASE_DIR, check=True)
         print(f"[OK] Build succeeded: {TARGET_ELF}")
         return True
@@ -60,7 +67,9 @@ def run_wokwi_simulation():
     print("\nOptions to start the simulation:")
     print("  1. In PyCharm / CLion (JetBrains):")
     print("     - Install the 'Wokwi Simulator' plugin.")
-    print("     - Open 'diagram.json' and click the green 'Play' button (Start Simulation).")
+    print(
+        "     - Open 'diagram.json' and click the green 'Play' button (Start Simulation)."
+    )
     print("\n  2. In VS Code:")
     print("     - Install the 'Wokwi Simulator' extension.")
     print("     - Press F1 -> 'Wokwi: Start Simulator'.")
