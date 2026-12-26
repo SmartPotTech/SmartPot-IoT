@@ -68,3 +68,6 @@ pub mod x509;
 
 #[path = "../../../src/rsa_verify.rs"]
 pub mod rsa_verify;
+
+#[cfg(kani)]
+mod kani_proofs;
