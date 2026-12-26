@@ -68,13 +68,18 @@ jobs:
             ~/.kani
             ~/.cargo/bin/cargo-kani
             ~/.cargo/bin/kani
-          key: smartpot-kani-0.69.0-${{ runner.os }}-${{ runner.arch }}
+            ~/.rustup/toolchains/nightly-*
+          key: smartpot-kani-0.69.0-v2-${{ runner.os }}-${{ runner.arch }}
 
-      - name: Install Kani verifier (if cache miss)
-        if: steps.kani-cache.outputs.cache-hit != 'true'
+      # Reconstruye el toolchain nightly de Kani si el enlace simbólico en ~/.kani apunta a una ruta ausente.
+      - name: Install or repair Kani verifier
         run: |
-          cargo install --locked kani-verifier --version 0.69.0
-          cargo kani setup
+          if [ ! -x "$HOME/.cargo/bin/cargo-kani" ]; then
+            cargo install --locked kani-verifier --version 0.69.0
+          fi
+          if [ ! -x "$HOME/.kani/kani-0.69.0/toolchain/bin/cargo" ]; then
+            cargo kani setup
+          fi
 
       # Verifica el núcleo no_std (safety, codec v2, parser de comandos y filtros) con Kani nativo en Linux.
       - name: Run Kani proofs
