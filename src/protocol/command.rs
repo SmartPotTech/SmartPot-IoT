@@ -21,7 +21,7 @@ pub enum Actuators {
 impl Actuators {
     #[allow(clippy::should_implement_trait, clippy::result_unit_err)]
     pub fn from_str(s: &str) -> Result<Self, ()> {
-        let s = s.trim();
+        let s = s.trim_ascii();
         if s.is_empty() {
             return Err(());
         }
@@ -91,7 +91,7 @@ pub enum Action {
 impl Action {
     #[allow(clippy::should_implement_trait, clippy::result_unit_err)]
     pub fn from_str(s: &str) -> Result<Self, ()> {
-        let s = s.trim();
+        let s = s.trim_ascii();
         if s.is_empty() {
             return Err(());
         }
@@ -147,7 +147,7 @@ pub fn extract_str_field(json: &str, field: &str) -> Result<String<64>, ()> {
                 if j >= bytes.len() {
                     return Err(());
                 }
-                let val = core::str::from_utf8(&bytes[start..j]).map_err(|_| ())?;
+                let val = json.get(start..j).ok_or(())?;
                 let mut res = String::new();
                 res.push_str(val).map_err(|_| ())?;
                 return Ok(res);
@@ -204,7 +204,7 @@ impl CommandError {
     /// `id` legible y de hasta 36 caracteres no hay a quién responder.
     pub fn ack_id(payload: &str) -> Option<String<MAX_COMMAND_ID_LEN>> {
         let id = extract_str_field(payload, "id").ok()?;
-        if id.trim().is_empty() {
+        if id.trim_ascii().is_empty() {
             return None;
         }
         let mut valid = String::new();
@@ -230,7 +230,7 @@ fn find_raw_value<'a>(json: &'a str, field: &str) -> Option<&'a str> {
                 j += 1;
             }
             if j < bytes.len() && bytes[j] == b':' {
-                return Some(json[j + 1..].trim_start());
+                return Some(json[j + 1..].trim_ascii_start());
             }
         }
         i += 1;
@@ -281,10 +281,10 @@ pub fn parse_command(payload: &str) -> Result<Command, CommandError> {
         extract_str_field(payload, "actuator").map_err(|_| CommandError::Malformed)?;
     let action_str = extract_str_field(payload, "action").map_err(|_| CommandError::Malformed)?;
 
-    if id_str.trim().is_empty() || id_str.len() > MAX_COMMAND_ID_LEN {
+    if id_str.trim_ascii().is_empty() || id_str.len() > MAX_COMMAND_ID_LEN {
         return Err(CommandError::Malformed);
     }
-    if actuator_str.trim().is_empty() || action_str.trim().is_empty() {
+    if actuator_str.trim_ascii().is_empty() || action_str.trim_ascii().is_empty() {
         return Err(CommandError::Malformed);
     }
 

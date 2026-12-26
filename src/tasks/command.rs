@@ -14,7 +14,8 @@ use crate::health::{Beat, beat};
 use crate::safety;
 
 /// Número de ACK recientes que se conservan para detectar comandos duplicados.
-const ACK_HISTORY_LEN: usize = 16;
+/// Alineado con `max_inflight = 32` en SmartPot-Broker (EMQX) para cubrir toda la ventana QoS 1 (H3).
+const ACK_HISTORY_LEN: usize = 32;
 
 /// Periodo con el que se revisan temporizadores y failsafe.
 const TICK: Duration = Duration::from_millis(250);
