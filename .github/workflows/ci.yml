@@ -36,6 +36,31 @@ jobs:
       - name: Run host tests
         run: cargo test --manifest-path tests/host/Cargo.toml
 
+  kani:
+    name: Kani Symbolic Proofs (Host Safety Core)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout SmartPot-IoT
+        uses: actions/checkout@v7
+        with:
+          path: SmartPot-IoT
+
+      - name: Checkout formal toolchain (.github)
+        uses: actions/checkout@v7
+        with:
+          repository: SmartPotTech/.github
+          path: .github
+          persist-credentials: false
+
+      # Verifica el núcleo no_std (safety, codec v2, parser de comandos y filtros) con Kani.
+      - name: Run Kani proofs
+        run: |
+          docker build -f .github/tools/formal/Dockerfile.kani -t smartpot-kani:ci .github/tools/formal
+          docker run --rm --entrypoint bash -v "${{ github.workspace }}/SmartPot-IoT:/work" smartpot-kani:ci \
+            -ec "cd /work/tests/host && cargo kani --output-format terse"
+
   firmware-check:
     name: ESP32 firmware checks
     runs-on: ubuntu-latest
