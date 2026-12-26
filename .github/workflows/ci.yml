@@ -40,6 +40,11 @@ jobs:
     name: Kani Symbolic Proofs (Host Safety Core)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # Se ejecuta desde el directorio padre para evitar que Cargo herede .cargo/config.toml (target Xtensa).
+      RUSTUP_TOOLCHAIN: stable
+      CARGO_BUILD_TARGET: x86_64-unknown-linux-gnu
+      RUSTFLAGS: ""
 
     steps:
       - name: Checkout SmartPot-IoT
@@ -47,19 +52,33 @@ jobs:
         with:
           path: SmartPot-IoT
 
-      - name: Checkout formal toolchain (.github)
-        uses: actions/checkout@v7
-        with:
-          repository: SmartPotTech/.github
-          path: .github
-          persist-credentials: false
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
 
-      # Verifica el núcleo no_std (safety, codec v2, parser de comandos y filtros) con Kani.
-      - name: Run Kani proofs
+      - name: Rust Cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: SmartPot-IoT/tests/host
+
+      - name: Cache Kani verifier toolchain
+        id: kani-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.kani
+            ~/.cargo/bin/cargo-kani
+            ~/.cargo/bin/kani
+          key: smartpot-kani-0.69.0-${{ runner.os }}-${{ runner.arch }}
+
+      - name: Install Kani verifier (if cache miss)
+        if: steps.kani-cache.outputs.cache-hit != 'true'
         run: |
-          docker build -f .github/tools/formal/Dockerfile.kani -t smartpot-kani:ci .github/tools/formal
-          docker run --rm --entrypoint bash -v "${{ github.workspace }}/SmartPot-IoT:/work" smartpot-kani:ci \
-            -ec "cd /work/tests/host && cargo kani --output-format terse"
+          cargo install --locked kani-verifier --version 0.69.0
+          cargo kani setup
+
+      # Verifica el núcleo no_std (safety, codec v2, parser de comandos y filtros) con Kani nativo en Linux.
+      - name: Run Kani proofs
+        run: cargo kani --manifest-path SmartPot-IoT/tests/host/Cargo.toml --output-format terse
 
   firmware-check:
     name: ESP32 firmware checks
