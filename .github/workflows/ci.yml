@@ -62,7 +62,7 @@ jobs:
 
       - name: Cache Kani verifier toolchain
         id: kani-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.kani
